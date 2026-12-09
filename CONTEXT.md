@@ -73,3 +73,21 @@
 3. **`vw_public_playlists`** — Lists public playlists (`is_public = TRUE`) with owner username and track count.
    - Columns: `playlist_id`, `title`, `description`, `owner_id`, `owner_username`, `total_tracks`, `created_at`
 
+---
+
+## Backend (`backend/`)
+
+- **Structure:**
+  - `backend/app.py` — Flask app (`CORS(supports_credentials=True)`), `GET /api/health`, registers `auth_bp`
+  - `backend/db.py` — `get_db_connection()`, `get_dict_cursor(conn)`, `init_db()` (executes `/database/*.sql`)
+  - `backend/routes/auth.py` — `auth_bp` (`/api/auth`) and `@login_required` (`from routes.auth import login_required`)
+  - `backend/requirements.txt`, `backend/.env.example`
+
+### Auth Endpoints (`/api/auth/*`, session-cookie based)
+- `POST /api/auth/register` — Body: `{username, email, password}` → `201` `{message, user: {user_id, username, email}}` (`409` on duplicate)
+- `POST /api/auth/login` — Body: `{email, password}` → sets session (`user_id`, `username`, `email`), returns `200` `{message, user: {user_id, username, email}}` (`401` on invalid)
+- `POST /api/auth/logout` — Clears session → `200` `{message}`
+- `GET /api/auth/me` — Returns `200` `{user: {user_id, username, email}}` or `{user: null}`
+- `GET /api/health` — Checks MySQL connection → `200` `{status: "ok", database: "connected"}`
+
+
